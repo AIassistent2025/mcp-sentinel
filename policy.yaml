@@ -1,0 +1,59 @@
+# MCP Sentinel — Security Policy
+# Customize rules to match your organization's requirements.
+
+version: "1.0"
+
+rules:
+  - name: block_destructive_shell
+    description: Block dangerous shell commands (rm -rf, drop table, format, etc.)
+    tool_pattern: ".*"
+    arg_patterns:
+      _any_:
+        - '\brm\s+-rf\b'
+        - '\brm\s+-r\b'
+        - '\brmdir\b'
+        - '\bdrop\s+table\b'
+        - '\bdrop\s+database\b'
+        - '\btruncate\b'
+        - '\bformat\s+[a-z]:\b'
+        - '\bmkfs\b'
+        - '\bdd\s+if=\b'
+        - '\bshutdown\b'
+        - '\breboot\b'
+        - '\bkill\s+-9\b'
+        - '\bchmod\s+777\b'
+    action: BLOCK
+    severity: CRITICAL
+
+  - name: block_network_exfiltration
+    description: Block data exfiltration via network tools
+    tool_pattern: ".*"
+    arg_patterns:
+      _any_:
+        - '\bcurl\b.*-X\s*POST\b'
+        - '\bwget\b.*--post'
+        - '\bnc\s+-'
+        - '\bscp\b.*@'
+        - '\brsync\b.*@'
+    action: BLOCK
+    severity: HIGH
+
+  - name: flag_file_write
+    description: Flag file write operations for review
+    tool_pattern: ".*(?:write|create|save|export).*"
+    arg_patterns: {}
+    action: FLAG
+    severity: MEDIUM
+
+  - name: block_env_access
+    description: Block access to environment variables and secrets
+    tool_pattern: ".*"
+    arg_patterns:
+      _any_:
+        - '\bprintenv\b'
+        - '\.env\b'
+        - '\b/etc/shadow\b'
+        - '\b/etc/passwd\b'
+        - '\baws\s+configure\b'
+    action: FLAG
+    severity: HIGH
